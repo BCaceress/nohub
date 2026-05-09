@@ -14,10 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Input,
-  Label,
-} from "@/components/ui/index";
+import { Input, Label } from "@/components/ui/index";
 import { Select } from "@/components/ui/forms";
 import { UploadImagem } from "@/components/produtos/upload-imagem";
 import { cn } from "@/lib/utils";
@@ -193,9 +190,12 @@ export function WizardCadastro({
   const subcategorias = catPai?.subcategorias ?? [];
   const categoriaEfetiva = form.subcategoriaNome || form.categoriaPaiNome;
 
-  const set = useCallback((k: keyof FormState, v: FormState[keyof FormState]) => {
-    setForm((p) => ({ ...p, [k]: v }));
-  }, []);
+  const set = useCallback(
+    (k: keyof FormState, v: FormState[keyof FormState]) => {
+      setForm((p) => ({ ...p, [k]: v }));
+    },
+    [],
+  );
 
   const margemCalc = useMemo(() => {
     const v = digitsParaNumero(form.precoVenda);
@@ -224,7 +224,8 @@ export function WizardCadastro({
         ...p,
         nome: j.Nome || p.nome,
         ncm: j.Ncm || p.ncm,
-        imagemUrl: p.imagemUrl || `/api/ean/${encodeURIComponent(ean)}?tipo=gtin`,
+        imagemUrl:
+          p.imagemUrl || `/api/ean/${encodeURIComponent(ean)}?tipo=gtin`,
       }));
       // Limpa arquivo arrastado se EAN preencheu URL
       setImagemFile(null);
@@ -268,7 +269,11 @@ export function WizardCadastro({
   useEffect(() => {
     if (modoEdicao) return;
     if (!skuPodeGerar) return;
-    if (form.sku && !/^[A-Z]{3,}-/.test(form.sku) && !form.sku.startsWith("PRD-"))
+    if (
+      form.sku &&
+      !/^[A-Z]{3,}-/.test(form.sku) &&
+      !form.sku.startsWith("PRD-")
+    )
       return; // usuário customizou
     setForm((p) => ({
       ...p,
@@ -282,10 +287,7 @@ export function WizardCadastro({
       toast.error("Escolha categoria e subcategoria primeiro");
       return;
     }
-    set(
-      "sku",
-      gerarSKUCategoria(form.categoriaPaiNome, form.subcategoriaNome),
-    );
+    set("sku", gerarSKUCategoria(form.categoriaPaiNome, form.subcategoriaNome));
   }
 
   const validarPasso = (p: number): string | null => {
@@ -386,8 +388,6 @@ export function WizardCadastro({
     }
   };
 
-
-
   return (
     <div className="space-y-5">
       {/* Stepper */}
@@ -481,7 +481,10 @@ export function WizardCadastro({
               Imagem é salva no Blob ao finalizar o cadastro.
             </p>
             <div className="mt-2">
-              <Label htmlFor="img-url" className="text-xs text-muted-foreground">
+              <Label
+                htmlFor="img-url"
+                className="text-xs text-muted-foreground"
+              >
                 Ou cole URL externa
               </Label>
               <Input

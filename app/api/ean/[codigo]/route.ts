@@ -8,7 +8,8 @@ export async function GET(
   { params }: { params: Promise<{ codigo: string }> },
 ) {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { codigo } = await params;
   const { searchParams } = request.nextUrl;

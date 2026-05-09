@@ -1,6 +1,6 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 // ─── Select ───────────────────────────────────────────────────────
 const selectVariants = cva(
@@ -14,11 +14,12 @@ const selectVariants = cva(
       },
     },
     defaultVariants: { size: "default" },
-  }
-)
+  },
+);
 
 export interface SelectProps
-  extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "size">,
+  extends
+    Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "size">,
     VariantProps<typeof selectVariants> {}
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
@@ -30,50 +31,63 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     >
       {children}
     </select>
-  )
-)
-Select.displayName = "Select"
+  ),
+);
+Select.displayName = "Select";
 
 // ─── Textarea ─────────────────────────────────────────────────────
-const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  ({ className, ...props }, ref) => (
-    <textarea
-      ref={ref}
-      className={cn(
-        "flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-        className
-      )}
-      {...props}
-    />
-  )
-)
-Textarea.displayName = "Textarea"
+const Textarea = React.forwardRef<
+  HTMLTextAreaElement,
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>
+>(({ className, ...props }, ref) => (
+  <textarea
+    ref={ref}
+    className={cn(
+      "flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+      className,
+    )}
+    {...props}
+  />
+));
+Textarea.displayName = "Textarea";
 
 // ─── Dialog (simple modal) ────────────────────────────────────────
 interface DialogProps {
-  open: boolean
-  onClose: () => void
-  title?: string
-  description?: string
-  children: React.ReactNode
-  className?: string
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  description?: string;
+  children: React.ReactNode;
+  className?: string;
 }
 
-function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
-  const titleId = React.useId()
-  const descId = React.useId()
+function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  className,
+}: DialogProps) {
+  const titleId = React.useId();
+  const descId = React.useId();
 
   React.useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open, onClose])
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
-  if (!open) return null
+  if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
       <div
         role="dialog"
         aria-modal="true"
@@ -86,25 +100,39 @@ function Dialog({ open, onClose, title, description, children, className }: Dial
       >
         {title && (
           <div className="flex items-center justify-between mb-4">
-            <h2 id={titleId} className="text-lg font-semibold text-foreground">{title}</h2>
+            <h2 id={titleId} className="text-lg font-semibold text-foreground">
+              {title}
+            </h2>
             <button
               onClick={onClose}
               aria-label="Fechar"
               className="text-muted-foreground hover:text-foreground transition-colors h-9 w-9 inline-flex items-center justify-center rounded-md hover:bg-muted"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
         )}
         {description && (
-          <p id={descId} className="text-sm text-muted-foreground mb-4">{description}</p>
+          <p id={descId} className="text-sm text-muted-foreground mb-4">
+            {description}
+          </p>
         )}
         {children}
       </div>
     </div>
-  )
+  );
 }
 
-export { Select, Textarea, Dialog }
+export { Select, Textarea, Dialog };

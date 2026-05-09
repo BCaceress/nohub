@@ -51,12 +51,15 @@ export const produtoSchema = z.object({
     .string()
     .optional()
     .or(z.literal(""))
-    .refine((v) => validarGTIN(v), "Código de barras (GTIN) inválido — dígito verificador não confere"),
+    .refine(
+      (v) => validarGTIN(v),
+      "Código de barras (GTIN) inválido — dígito verificador não confere",
+    ),
   categoria: z.string().optional(),
   unidade: z.string().default("UN"),
   precoVenda: z.coerce.number().positive("Preço de venda deve ser positivo"),
   precoCusto: z.coerce.number().positive().optional(),
-  imagemUrl: z.string().optional().or(z.literal("")),  // aceita URL absoluta ou path relativo (/api/...)
+  imagemUrl: z.string().optional().or(z.literal("")), // aceita URL absoluta ou path relativo (/api/...)
   ativo: z.boolean().default(true),
   // Fiscal
   ncm: z.string().optional(),
@@ -96,9 +99,14 @@ export const vendaSchema = z.object({
   produtoId: z.string().cuid("ID de produto inválido"),
   quantidade: z.coerce.number().positive("Quantidade deve ser positiva"),
   valorUnitario: z.coerce.number().positive("Valor unitário deve ser positivo"),
-  desconto: z.coerce.number().min(0, "Desconto não pode ser negativo").default(0),
+  desconto: z.coerce
+    .number()
+    .min(0, "Desconto não pode ser negativo")
+    .default(0),
   canal: z.enum(["AUTONOMO", "IFOOD", "MERCADO_LIVRE"]).default("AUTONOMO"),
-  formaPagamento: z.enum(["PIX", "CARTAO_DEBITO", "CARTAO_CREDITO"]).default("PIX"),
+  formaPagamento: z
+    .enum(["PIX", "CARTAO_DEBITO", "CARTAO_CREDITO"])
+    .default("PIX"),
   contaId: z.string().cuid().optional(),
 });
 
@@ -186,10 +194,14 @@ export const inventarioSchema = z.object({
 });
 
 export const inventarioItemContagemSchema = z.object({
-  itens: z.array(z.object({
-    id: z.string().cuid(),
-    quantidadeContada: z.coerce.number().min(0),
-  })).min(1),
+  itens: z
+    .array(
+      z.object({
+        id: z.string().cuid(),
+        quantidadeContada: z.coerce.number().min(0),
+      }),
+    )
+    .min(1),
 });
 
 export type InventarioInput = z.infer<typeof inventarioSchema>;
@@ -227,7 +239,9 @@ export const kitComponenteSchema = z.object({
 });
 
 export const kitSchema = z.object({
-  componentes: z.array(kitComponenteSchema).min(1, "Adicione pelo menos 1 componente"),
+  componentes: z
+    .array(kitComponenteSchema)
+    .min(1, "Adicione pelo menos 1 componente"),
 });
 
 export type KitInput = z.infer<typeof kitSchema>;
