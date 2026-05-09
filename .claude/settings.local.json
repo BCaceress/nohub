@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prisma *)",
+      "Bash(npx tsc *)",
+      "Bash(findstr /c:\"Transferencia\" \"D:\\\\Dev\\\\nohub\\\\node_modules\\\\.prisma\\\\client\\\\index.d.ts\")",
+      "Bash(findstr /c:\"StatusTransferencia\" \"D:\\\\Dev\\\\nohub\\\\node_modules\\\\@prisma\\\\client\\\\index.d.ts\")",
+      "Bash(Get-Content \"D:\\\\Dev\\\\nohub\\\\node_modules\\\\.prisma\\\\client\\\\schema.prisma\")",
+      "Bash(Select-String \"StatusTransferencia\")",
+      "Bash(not exist *)",
+      "PowerShell(if \\(-not \\(Test-Path \"D:\\\\Dev\\\\nohub\\\\scripts\"\\)\\) { New-Item -ItemType Directory -Path \"D:\\\\Dev\\\\nohub\\\\scripts\" })",
+      "Bash(npm install *)",
+      "Read(//mnt/d/Dev/**)",
+      "Bash(npm run *)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(curl -s http://localhost:3001 -o /dev/null -w \"%{http_code}\")",
+      "Bash(curl -s http://localhost:3000 -o /dev/null -w \"%{http_code}\")",
+      "mcp__Claude_in_Chrome__list_connected_browsers",
+      "Bash(curl -sL http://localhost:3001 -o /dev/null -w \"%{http_code}\")",
+      "Bash(curl -sL http://localhost:3001/login -o /dev/null -w \"%{http_code}\")",
+      "Bash(curl -sL http://localhost:3001/dashboard -o /dev/null -w \"%{http_code}\")",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(curl -s http://localhost:3001/login -o /dev/null -w \"%{http_code}\")",
+      "Bash(curl -s http://localhost:3003/login)",
+      "Bash(curl -v http://localhost:3003/login)",
+      "Bash(xargs sed -i 's/max-w-7xl/max-w-[1600px]/g')",
+      "Bash(pkill -f node)",
+      "PowerShell(Get-Process -Name \"node\" -ErrorAction SilentlyContinue)",
+      "PowerShell(Stop-Process -Force -Confirm:$false)",
+      "Bash(curl -s http://localhost:3000/login -o /dev/null -w \"login:%{http_code}\")",
+      "Bash(npx shadcn@latest add dropdown-menu --yes)",
+      "Bash(findstr radix *)",
+      "PowerShell(Get-Process node -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,StartTime,@{N='CmdLine';E={\\(Get-CimInstance Win32_Process -Filter \"ProcessId=$\\($_.Id\\)\"\\).CommandLine}} | Format-Table -AutoSize)",
+      "PowerShell(Stop-Process -Id 27480,6480 -Force -ErrorAction SilentlyContinue)",
+      "PowerShell(npx prisma generate 2>&1)",
+      "Bash(npm ls *)",
+      "Bash(tasklist)",
+      "PowerShell(npx prisma generate)"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "fonte": "IBPT — De Olho no Imposto (subset comum mercado autônomo)",
+    "atualizadoEm": "2026-01-01",
+    "observacao": "Tabela parcial. Atualizar trimestralmente. Para cobertura completa, integrar API IBPT ou Focus NF-e."
+  },
+  "ncms": {
+    "04012010": { "descricao": "Leite UHT", "aliquotaFederal": 7.5, "aliquotaEstadual": 12.0, "cest": "0300100", "cfopVenda": "5102" },
+    "04015010": { "descricao": "Creme de leite", "aliquotaFederal": 7.5, "aliquotaEstadual": 12.0, "cest": "0301400", "cfopVenda": "5102" },
+    "19053100": { "descricao": "Biscoitos doces", "aliquotaFederal": 7.5, "aliquotaEstadual": 18.0, "cest": "1700200", "cfopVenda": "5102" },
+    "19053200": { "descricao": "Waffles", "aliquotaFederal": 7.5, "aliquotaEstadual": 18.0, "cest": "1700300", "cfopVenda": "5102" },
+    "20098100": { "descricao": "Suco de cranberry", "aliquotaFederal": 9.5, "aliquotaEstadual": 18.0, "cest": "0302200", "cfopVenda": "5102" },
+    "21039021": { "descricao": "Maionese", "aliquotaFederal": 7.5, "aliquotaEstadual": 18.0, "cest": "1704700", "cfopVenda": "5102" },
+    "21050010": { "descricao": "Sorvetes", "aliquotaFederal": 7.5, "aliquotaEstadual": 18.0, "cest": "2300100", "cfopVenda": "5102" },
+    "22011000": { "descricao": "Águas minerais", "aliquotaFederal": 9.5, "aliquotaEstadual": 18.0, "cest": "0300100", "cfopVenda": "5102" },
+    "22021000": { "descricao": "Refrigerantes", "aliquotaFederal": 13.0, "aliquotaEstadual": 18.0, "cest": "0301000", "cfopVenda": "5102" },
+    "22030000": { "descricao": "Cervejas de malte", "aliquotaFederal": 17.0, "aliquotaEstadual": 25.0, "cest": "0300600", "cfopVenda": "5102" },
+    "24022000": { "descricao": "Cigarros de tabaco", "aliquotaFederal": 36.0, "aliquotaEstadual": 25.0, "cest": "0700100", "cfopVenda": "5102" },
+    "33051000": { "descricao": "Xampus", "aliquotaFederal": 11.0, "aliquotaEstadual": 18.0, "cest": "2003100", "cfopVenda": "5102" },
+    "33053000": { "descricao": "Laquês para cabelos", "aliquotaFederal": 11.0, "aliquotaEstadual": 18.0, "cest": "2003200", "cfopVenda": "5102" },
+    "33061000": { "descricao": "Pastas dentifrícias", "aliquotaFederal": 11.0, "aliquotaEstadual": 18.0, "cest": "2002400", "cfopVenda": "5102" },
+    "33072010": { "descricao": "Desodorantes", "aliquotaFederal": 11.0, "aliquotaEstadual": 18.0, "cest": "2003900", "cfopVenda": "5102" },
+    "34011190": { "descricao": "Sabonetes", "aliquotaFederal": 11.0, "aliquotaEstadual": 18.0, "cest": "2002000", "cfopVenda": "5102" },
+    "34022000": { "descricao": "Detergentes", "aliquotaFederal": 9.5, "aliquotaEstadual": 18.0, "cest": "1100200", "cfopVenda": "5102" },
+    "48181000": { "descricao": "Papel higiênico", "aliquotaFederal": 9.5, "aliquotaEstadual": 18.0, "cest": "1900100", "cfopVenda": "5102" },
+    "48184000": { "descricao": "Absorventes higiênicos", "aliquotaFederal": 9.5, "aliquotaEstadual": 18.0, "cest": "2002800", "cfopVenda": "5102" }
+  }
+}
