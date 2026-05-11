@@ -11,6 +11,8 @@ import {
   Tag,
   DollarSign,
   Receipt,
+  Weight,
+  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";

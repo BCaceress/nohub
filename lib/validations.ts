@@ -62,10 +62,55 @@ export const produtoSchema = z.object({
   imagemUrl: z.string().optional().or(z.literal("")), // aceita URL absoluta ou path relativo (/api/...)
   ativo: z.boolean().default(true),
   // Fiscal
-  ncm: z.string().optional(),
-  cest: z.string().optional(),
-  cfop: z.string().optional(),
+  ncm: z
+    .string()
+    .regex(/^\d{8}$/, "NCM deve ter 8 dígitos")
+    .optional()
+    .or(z.literal("")),
+  cest: z
+    .string()
+    .regex(/^\d{7}$/, "CEST deve ter 7 dígitos")
+    .optional()
+    .or(z.literal("")),
+  cfop: z
+    .string()
+    .regex(/^\d{4}$/, "CFOP deve ter 4 dígitos")
+    .optional()
+    .or(z.literal("")),
   aliquotaIcms: z.coerce.number().min(0).max(100).optional(),
+  origemSped: z
+    .string()
+    .regex(/^[0-8]$/, "Origem SPED é um dígito de 0 a 8")
+    .optional()
+    .or(z.literal("")),
+  csosn: z
+    .string()
+    .regex(/^\d{3}$/, "CSOSN deve ter 3 dígitos")
+    .optional()
+    .or(z.literal("")),
+  cstIcms: z
+    .string()
+    .regex(/^\d{2,3}$/, "CST ICMS inválido")
+    .optional()
+    .or(z.literal("")),
+  cstPis: z
+    .string()
+    .regex(/^\d{2}$/, "CST PIS inválido")
+    .optional()
+    .or(z.literal("")),
+  cstCofins: z
+    .string()
+    .regex(/^\d{2}$/, "CST COFINS inválido")
+    .optional()
+    .or(z.literal("")),
+  // Logística
+  pesoBruto: z.coerce.number().min(0).optional(),
+  pesoLiquido: z.coerce.number().min(0).optional(),
+  alturaCm: z.coerce.number().min(0).optional(),
+  larguraCm: z.coerce.number().min(0).optional(),
+  profundidadeCm: z.coerce.number().min(0).optional(),
+  unidadeEmbalagem: z.string().optional(),
+  fatorConversao: z.coerce.number().positive().optional(),
   // Estoque mínimo padrão por tipo (persistido no Produto)
   estoqueMinimoMercado: z.coerce.number().min(0).optional(),
   estoqueMinimoCD: z.coerce.number().min(0).optional(),
@@ -74,6 +119,19 @@ export const produtoSchema = z.object({
   estoqueMinimo: z.coerce.number().min(0).optional(), // legacy — fallback se min*Mercado/CD não vier
   overridesEstoque: z.array(overrideEstoqueSchema).optional(),
 });
+
+// Vincular produto a fornecedor (com código do fornecedor + embalagem)
+export const fornecedorProdutoSchema = z.object({
+  fornecedorId: z.string().cuid(),
+  produtoId: z.string().cuid(),
+  precoCusto: z.coerce.number().positive().optional(),
+  leadTimeDias: z.coerce.number().int().min(0).optional(),
+  codigoFornecedor: z.string().optional(),
+  embalagemMinima: z.coerce.number().positive().optional(),
+  ativo: z.boolean().default(true),
+});
+
+export type FornecedorProdutoInput = z.infer<typeof fornecedorProdutoSchema>;
 
 export type ProdutoInput = z.infer<typeof produtoSchema>;
 export type OverrideEstoqueInput = z.infer<typeof overrideEstoqueSchema>;

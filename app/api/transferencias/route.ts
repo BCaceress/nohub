@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { db, withSerializable } from "@/lib/db"
 import { transferenciaSchema } from "@/lib/validations"
 import { getSaldoDisponivel } from "@/lib/estoque"
+import { criarRascunhoNFeTransferencia } from "@/lib/fiscal"
 
 export async function GET(request: NextRequest) {
   const session = await auth()
@@ -201,7 +202,20 @@ export async function PATCH(request: NextRequest) {
     )
   }
 
+  // Verifica se módulo FISCAL ativo — gera rascunho NF-e ao despachar (ENVIADO)
+  const moduloFiscal = await db.tenantModule.findUnique({
+    where: { tenantId_module: { tenantId: session.tenant.id, module: "FISCAL" } },
+  })
+  const fiscalAtivo = moduloFiscal?.ativo === true
+
   const atualizada = await db.$transaction(async (tx) => {
+    if (status === "ENVIADO" && fiscalAtivo) {
+      await criarRascunhoNFeTransferencia(tx, {
+        tenantId: session.tenant.id,
+        transferenciaId: id,
+      })
+    }
+
     if (status === "ENTREGUE") {
       // Cria ENTRADA no destino para cada item
       for (const item of transferencia.itens) {

@@ -4,6 +4,43 @@ import { db } from "@/lib/db";
 import { produtoSchema } from "@/lib/validations";
 import { PLAN_LIMITS } from "@/lib/subscription";
 
+const SORT_FIELDS = new Set([
+  "nome",
+  "sku",
+  "precoVenda",
+  "precoCusto",
+  "margemLucro",
+  "createdAt",
+  "updatedAt",
+  "ativo",
+]);
+
+const STRING_NULLABLE_FIELDS = [
+  "imagemUrl",
+  "ncm",
+  "cest",
+  "cfop",
+  "origemSped",
+  "csosn",
+  "cstIcms",
+  "cstPis",
+  "cstCofins",
+  "unidadeEmbalagem",
+  "descricao",
+  "sku",
+  "codigoBarras",
+  "categoria",
+] as const;
+
+/** Converte "" pra null em campos string nullable do Produto */
+function normalizarNulosString<T extends Record<string, unknown>>(obj: T): T {
+  const out: Record<string, unknown> = { ...obj };
+  for (const k of STRING_NULLABLE_FIELDS) {
+    if (out[k] === "") out[k] = null;
+  }
+  return out as T;
+}
+
 export async function GET(request: NextRequest) {
   const session = await auth();
   if (!session)
@@ -13,26 +50,84 @@ export async function GET(request: NextRequest) {
   const categoria = searchParams.get("categoria");
   const search = searchParams.get("search");
   const incluirInativos = searchParams.get("incluirInativos") === "true";
+  const tipo = searchParams.get("tipo"); // SIMPLES | KIT
+  const incompletos = searchParams.get("incompletos") === "true";
+  const semCusto = searchParams.get("semCusto") === "true";
+  const semImagem = searchParams.get("semImagem") === "true";
+  const semFiscal = searchParams.get("semFiscal") === "true";
+  const sortByRaw = searchParams.get("sortBy") ?? "nome";
+  const sortBy = SORT_FIELDS.has(sortByRaw) ? sortByRaw : "nome";
+  const sortOrder = searchParams.get("sortOrder") === "desc" ? "desc" : "asc";
+  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1") || 1);
+  const perPageRaw = parseInt(searchParams.get("perPage") ?? "50") || 50;
+  const perPage = Math.min(500, Math.max(1, perPageRaw));
 
-  const produtos = await db.produto.findMany({
-    where: {
-      tenantId: session.tenant.id,
-      ...(!incluirInativos ? { ativo: true } : {}),
-      ...(categoria ? { categoria } : {}),
-      ...(search
+  const where = {
+    tenantId: session.tenant.id,
+    ...(!incluirInativos ? { ativo: true } : {}),
+    ...(categoria ? { categoria } : {}),
+    ...(tipo === "KIT" || tipo === "SIMPLES" ? { tipo } : {}),
+    ...(search
+      ? {
+          OR: [
+            { nome: { contains: search, mode: "insensitive" as const } },
+            { sku: { contains: search, mode: "insensitive" as const } },
+            { codigoBarras: { contains: search } },
+          ],
+        }
+      : {}),
+    ...(semCusto || incompletos ? { precoCusto: null } : {}),
+    ...(semImagem ? { imagemUrl: null } : {}),
+    ...(semFiscal || incompletos
+      ? incompletos
         ? {
             OR: [
-              { nome: { contains: search, mode: "insensitive" } },
-              { sku: { contains: search, mode: "insensitive" } },
-              { codigoBarras: { contains: search } },
+              { precoCusto: null },
+              { ncm: null },
+              { imagemUrl: null },
             ],
           }
-        : {}),
-    },
-    orderBy: { nome: "asc" },
-  });
+        : { ncm: null }
+      : {}),
+  };
 
-  return NextResponse.json({ data: produtos });
+  const [produtos, total] = await Promise.all([
+    db.produto.findMany({
+      where,
+      orderBy: { [sortBy]: sortOrder },
+      skip: (page - 1) * perPage,
+      take: perPage,
+    }),
+    db.produto.count({ where }),
+  ]);
+
+  // Saldo total agregado por produto (soma de todos os mercados)
+  const saldosAgg = await db.estoque.groupBy({
+    by: ["produtoId"],
+    where: {
+      produtoId: { in: produtos.map((p) => p.id) },
+      mercado: { tenantId: session.tenant.id },
+    },
+    _sum: { quantidade: true },
+  });
+  const saldoMap = new Map(
+    saldosAgg.map((s) => [s.produtoId, Number(s._sum.quantidade ?? 0)])
+  );
+
+  const data = produtos.map((p) => ({
+    ...p,
+    saldoTotal: saldoMap.get(p.id) ?? 0,
+    incompleto:
+      p.precoCusto == null || p.ncm == null || p.imagemUrl == null,
+  }));
+
+  return NextResponse.json({
+    data,
+    page,
+    perPage,
+    total,
+    totalPages: Math.ceil(total / perPage),
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -84,8 +179,7 @@ export async function POST(request: NextRequest) {
 
   const produto = await db.produto.create({
     data: {
-      ...dadosProduto,
-      imagemUrl: dadosProduto.imagemUrl || null,
+      ...normalizarNulosString(dadosProduto),
       margemLucro,
       estoqueMinimoMercado: estoqueMinimoMercado ?? null,
       estoqueMinimoCD: estoqueMinimoCD ?? null,
@@ -183,8 +277,7 @@ export async function PUT(request: NextRequest) {
   const atualizado = await db.produto.update({
     where: { id },
     data: {
-      ...dadosProduto,
-      imagemUrl: dadosProduto.imagemUrl || null,
+      ...normalizarNulosString(dadosProduto),
       margemLucro: margemLucro ?? null,
       estoqueMinimoMercado: estoqueMinimoMercado ?? null,
       estoqueMinimoCD: estoqueMinimoCD ?? null,

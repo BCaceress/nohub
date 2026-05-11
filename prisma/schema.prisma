@@ -324,6 +324,20 @@ model Produto {
   cest         String?
   cfop         String?
   aliquotaIcms Decimal? @db.Decimal(5, 2)
+  origemSped   String?  @db.VarChar(1)  // 0-8 (SPED)
+  csosn        String?  @db.VarChar(3)  // Simples Nacional (101..900)
+  cstIcms      String?  @db.VarChar(3)  // Lucro Real/Presumido (00..90)
+  cstPis       String?  @db.VarChar(2)
+  cstCofins    String?  @db.VarChar(2)
+
+  // Logística (frete ecommerce/marketplace, embalagem)
+  pesoBruto         Decimal? @db.Decimal(10, 3)
+  pesoLiquido       Decimal? @db.Decimal(10, 3)
+  alturaCm          Decimal? @db.Decimal(10, 2)
+  larguraCm         Decimal? @db.Decimal(10, 2)
+  profundidadeCm    Decimal? @db.Decimal(10, 2)
+  unidadeEmbalagem  String?
+  fatorConversao    Decimal? @db.Decimal(10, 3)
 
   // Estoque mínimo padrão por tipo de local (defaults usados na criação)
   estoqueMinimoMercado Decimal? @db.Decimal(10, 3)
@@ -502,14 +516,16 @@ model Fornecedor {
 }
 
 model FornecedorProduto {
-  id           String   @id @default(cuid())
-  fornecedorId String
-  produtoId    String
-  precoCusto   Decimal? @db.Decimal(10, 2)
-  leadTimeDias Int?
-  ativo        Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                String   @id @default(cuid())
+  fornecedorId      String
+  produtoId         String
+  precoCusto        Decimal? @db.Decimal(10, 2)
+  leadTimeDias      Int?
+  codigoFornecedor  String?  // SKU/código do produto na nomenclatura do fornecedor
+  embalagemMinima   Decimal? @db.Decimal(10, 3)  // pedido mínimo (ex: caixa de 12)
+  ativo             Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   fornecedor Fornecedor @relation(fields: [fornecedorId], references: [id], onDelete: Cascade)
   produto    Produto    @relation(fields: [produtoId], references: [id], onDelete: Cascade)
